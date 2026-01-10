@@ -3,10 +3,10 @@ local M = {}
 local function handle_comments_command(a)
   local action = a.fargs[1] or 'toggle'
 
-  local utils = require('gh-pr.utils')
+  local gh = require('gh-pr.github')
 
   if action == 'open' then
-    return utils.get_pr_comments()
+    return gh.get_pr_comments()
   elseif action == 'close' then
     return print('close')
   elseif action == 'toggle' then
