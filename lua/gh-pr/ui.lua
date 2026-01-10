@@ -1,0 +1,3 @@
+local GhPrUi = {}
+
+return GhPrUi

@@ -1,20 +1,16 @@
-local utils = require('gh-pr.utils')
-
 ---@class GhPr
+---@field init_dir string
 ---@field pr_data table<string, string>
 local GhPr = {}
 
----@return GhPr
-function GhPr:new()
-  local pr_data = utils.get_pr_data()
-
-  local ghpr = setmetatable({
-    pr_data = pr_data,
-  }, self)
-
-  return ghpr
+GhPr.setup = function ()
+  require('gh-pr.command').setup()
+  GhPr.init_dir = vim.fn.getcwd()
 end
 
-local ghpr = GhPr:new()
+GhPr.__debug_reload = function ()
+  require("plenary.reload").reload_module("gh-pr")
+  vim.print("reloaded")
+end
 
-return ghpr
+return GhPr
