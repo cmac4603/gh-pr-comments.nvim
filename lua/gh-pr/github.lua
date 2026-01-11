@@ -47,22 +47,23 @@ M.get_pr_comments = function()
 
   local cmd = "curl -sL " .. construct_headers() .. M.pr_data.comments_url
   local res = vim.fn.system(cmd)
+  -- TODO: handle errors here...pcall
   local res_json = vim.json.decode(res)
-  M.comments_data = {}
-  for k, comment in pairs(res_json) do
+  local comments_data = {}
+  for _, comment in pairs(res_json) do
     local fp = comment['path']
     local c_data = {}
     c_data.body = comment['body']
     c_data.line = comment['line']
     c_data.original_line = comment['original_line']
-    if M.comments_data[fp] ~= nil then
-      M.comments_data[fp][#M.comments_data[fp]+1] = c_data
+    if comments_data[fp] ~= nil then
+      comments_data[fp][#comments_data[fp]+1] = c_data
     else
-      M.comments_data[fp] = { c_data }
+      comments_data[fp] = { c_data }
     end
   end
 
-  vim.print(M.comments_data)
+  return comments_data
 end
 
 return M

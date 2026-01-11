@@ -1,18 +1,24 @@
 local M = {}
 
 local function handle_comments_command(a)
+  local gh = require('gh-pr.github')
+  local ui = require('gh-pr.ui')
+
   local action = a.fargs[1] or 'toggle'
 
-  local gh = require('gh-pr.github')
-
   if action == 'open' then
-    return gh.get_pr_comments()
+    local pr_comments = gh.get_pr_comments()
+    local files = {}
+    local window = ui.create_floating_window(gh.pr_data)
+    for fp, comments in pairs(pr_comments) do
+      table.insert(files, fp)
+    end
+    vim.api.nvim_buf_set_lines(window.buf, 0, -1, false, files)
   elseif action == 'close' then
     return print('close')
   elseif action == 'toggle' then
     return print('toggle')
   end
-
 end
 
 local function completion_customlist()
