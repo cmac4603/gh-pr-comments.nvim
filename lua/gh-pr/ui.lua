@@ -109,13 +109,13 @@ GhPrUi.run_select_command = function()
   local relative_fp = GhPrUi.get_n_key(idx)
   GhPrUi.open_or_switch_buffer(relative_fp)
   local comments_by_line = {}
-  -- TODO: currently all lines added together and shown,
-  -- let's character limit and open popup with keymap
   for _, c in pairs(GhPrUi.pr_comments[relative_fp]) do
     comments_by_line[c.line] = comments_by_line[c.line] or {}
     table.insert(comments_by_line[c.line], c)
   end
   for line, comments in pairs(comments_by_line) do
+    -- TODO: currently all lines added together and shown,
+    -- let's character limit and open popup with keymap
     GhPrUi.write_comments_for_line(line, comments)
   end
 end
