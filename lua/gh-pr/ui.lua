@@ -1,5 +1,7 @@
 local GhPrUi = {}
 
+vim.api.nvim_set_hl(0, "GhPrCommentBg", { bg = "#144212", fg = "#ffffff" }) -- dark green bg, white text
+
 local create_window_configuration = function(pr_data)
   local width = math.floor((vim.o.columns / 3))
   local height = math.floor(vim.o.lines / 2)
@@ -85,28 +87,20 @@ GhPrUi.open_or_switch_buffer = function(filepath)
 end
 
 ---@param line_num integer
----@param body string
-GhPrUi.write_comment = function(line_num, body)
+---@param comments string[]  -- FIX: this type is a table with line/original_line/body keys
+GhPrUi.write_comments_for_line = function(line_num, comments)
   local bnr = vim.fn.bufnr('%')
   local ns_id = vim.api.nvim_create_namespace('ghprcomments')
 
-  -- check for existing extmarks with virt_text at this line
-  local extmarks = vim.api.nvim_buf_get_extmarks(bnr, ns_id, {line_num, 0}, {line_num, -1}, {details = true})
-  for _, mark in ipairs(extmarks) do
-    local details = mark[4]
-    if details and details.virt_text then
-      return
-    end
+  local virt_text = {}
+  for _, c in ipairs(comments) do
+    table.insert(virt_text, { c.body, "GhPrCommentBg" })
   end
 
-  local opts = {
-    end_line = 10,
-    id = 1,
-    virt_text = {{ body }},
+  vim.api.nvim_buf_set_extmark(bnr, ns_id, line_num, 0, {
+    virt_text = virt_text,
     virt_text_pos = 'right_align',
-  }
-
-  local mark_id = vim.api.nvim_buf_set_extmark(bnr, ns_id, line_num, 0, opts)
+  })
 end
 
 GhPrUi.run_select_command = function()
@@ -114,9 +108,17 @@ GhPrUi.run_select_command = function()
   vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
   local relative_fp = GhPrUi.get_n_key(idx)
   GhPrUi.open_or_switch_buffer(relative_fp)
+  local comments_by_line = {}
+  -- TODO: currently all lines added together and shown,
+  -- let's character limit and open popup with keymap
   for _, c in pairs(GhPrUi.pr_comments[relative_fp]) do
-    GhPrUi.write_comment(c.line, c.body)
+    comments_by_line[c.line] = comments_by_line[c.line] or {}
+    table.insert(comments_by_line[c.line], c)
+  end
+  for line, comments in pairs(comments_by_line) do
+    GhPrUi.write_comments_for_line(line, comments)
   end
 end
+
 
 return GhPrUi
