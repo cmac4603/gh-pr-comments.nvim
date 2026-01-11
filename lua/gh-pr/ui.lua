@@ -34,6 +34,9 @@ GhPrUi.create_floating_window = function(pr_data)
     buffer = buf,
   })
 
+  GhPrUi.buf = buf
+  GhPrUi.win = win
+
   return { buf = buf, win = win }
 end
 
@@ -59,11 +62,34 @@ GhPrUi.get_n_key = function (n)
   end
 end
 
+-- @param filepath string: Relative path to the file
+GhPrUi.open_or_switch_buffer = function (filepath)
+  local abs_path = vim.fn.fnamemodify(filepath, ":p")
+  local bufnr = nil
+
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) then
+      local buf_path = vim.api.nvim_buf_get_name(buf)
+      if buf_path == abs_path then
+        bufnr = buf
+        break
+      end
+    end
+  end
+
+  -- close the GhPrUi win
+  vim.api.nvim_win_close(GhPrUi.win, true)
+
+  if bufnr then
+    vim.api.nvim_set_current_buf(bufnr)
+  else
+    vim.api.nvim_command("edit " .. vim.fn.fnameescape(filepath))
+  end
+end
 
 GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
-  vim.print("id selected " .. idx)
-  vim.print("file: " .. GhPrUi.get_n_key(idx))
+  GhPrUi.open_or_switch_buffer(GhPrUi.get_n_key(idx))
 end
 
 return GhPrUi
