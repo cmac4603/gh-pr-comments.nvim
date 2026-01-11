@@ -52,7 +52,7 @@ GhPrUi.create_ui_list = function()
 end
 
 
-GhPrUi.get_n_key = function (n)
+GhPrUi.get_n_key = function(n)
   local i = 0
   for fp, _ in pairs(GhPrUi.pr_comments) do
     i = i + 1
@@ -63,7 +63,7 @@ GhPrUi.get_n_key = function (n)
 end
 
 -- @param filepath string: Relative path to the file
-GhPrUi.open_or_switch_buffer = function (filepath)
+GhPrUi.open_or_switch_buffer = function(filepath)
   local abs_path = vim.fn.fnamemodify(filepath, ":p")
   local bufnr = nil
 
@@ -77,9 +77,6 @@ GhPrUi.open_or_switch_buffer = function (filepath)
     end
   end
 
-  -- close the GhPrUi win
-  vim.api.nvim_win_close(GhPrUi.win, true)
-
   if bufnr then
     vim.api.nvim_set_current_buf(bufnr)
   else
@@ -87,9 +84,39 @@ GhPrUi.open_or_switch_buffer = function (filepath)
   end
 end
 
+---@param line_num integer
+---@param body string
+GhPrUi.write_comment = function(line_num, body)
+  local bnr = vim.fn.bufnr('%')
+  local ns_id = vim.api.nvim_create_namespace('ghprcomments')
+
+  -- check for existing extmarks with virt_text at this line
+  local extmarks = vim.api.nvim_buf_get_extmarks(bnr, ns_id, {line_num, 0}, {line_num, -1}, {details = true})
+  for _, mark in ipairs(extmarks) do
+    local details = mark[4]
+    if details and details.virt_text then
+      return
+    end
+  end
+
+  local opts = {
+    end_line = 10,
+    id = 1,
+    virt_text = {{ body }},
+    virt_text_pos = 'right_align',
+  }
+
+  local mark_id = vim.api.nvim_buf_set_extmark(bnr, ns_id, line_num, 0, opts)
+end
+
 GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
-  GhPrUi.open_or_switch_buffer(GhPrUi.get_n_key(idx))
+  vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
+  local relative_fp = GhPrUi.get_n_key(idx)
+  GhPrUi.open_or_switch_buffer(relative_fp)
+  for _, c in pairs(GhPrUi.pr_comments[relative_fp]) do
+    GhPrUi.write_comment(c.line, c.body)
+  end
 end
 
 return GhPrUi
