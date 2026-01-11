@@ -18,11 +18,16 @@ end
 
 GhPrUi.create_floating_window = function(pr_data)
   local config = create_window_configuration(pr_data)
-  local enter = true
 
-  local buf = vim.api.nvim_create_buf(false, true) -- No file, scratch buffer
-  local win = vim.api.nvim_open_win(buf, enter, config)
+  local buf = vim.api.nvim_create_buf(false, true) -- no file, scratch buffer
+  local win = vim.api.nvim_open_win(buf, true, config)
 
+  -- add keymap for selecting file from list
+  vim.keymap.set("n", "<CR>", function()
+      GhPrUi.run_select_command()
+  end, { buffer = buf, silent = true })
+
+  -- add keymap for closing scratch buffer
   vim.keymap.set("n", "q", function()
     vim.api.nvim_win_close(win, true)
   end, {
@@ -30,6 +35,11 @@ GhPrUi.create_floating_window = function(pr_data)
   })
 
   return { buf = buf, win = win }
+end
+
+GhPrUi.run_select_command = function ()
+  local idx = vim.fn.line(".")
+  vim.print("id selected " .. idx)
 end
 
 return GhPrUi
