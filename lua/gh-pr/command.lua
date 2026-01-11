@@ -1,17 +1,13 @@
-local M = {}
+local GhPrCommand = {}
 
 local function handle_comments_command()
   local gh = require('gh-pr.github')
   local ui = require('gh-pr.ui')
 
-  local pr_comments = gh.get_pr_comments()
-  local files = {}
-  local count = 0
-  for fp, comments in pairs(pr_comments) do
-    local fp_ui = fp .. " - " .. #comments .. " comment(s)"
-    table.insert(files, fp_ui)
-    count = count + 1
-  end
+  ui.pr_comments = gh.get_pr_comments()
+
+  local files, count = ui.create_ui_list()
+
   if count == 0 then
     vim.print("No comments on Github PR.")
     return
@@ -20,9 +16,9 @@ local function handle_comments_command()
   vim.api.nvim_buf_set_lines(window.buf, 0, -1, false, files)
 end
 
-function M.setup()
+function GhPrCommand.setup()
   vim.api.nvim_create_user_command('GhPrComments', handle_comments_command,
     { force = true })
 end
 
-return M
+return GhPrCommand

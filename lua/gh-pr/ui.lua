@@ -24,7 +24,7 @@ GhPrUi.create_floating_window = function(pr_data)
 
   -- add keymap for selecting file from list
   vim.keymap.set("n", "<CR>", function()
-      GhPrUi.run_select_command()
+    GhPrUi.run_select_command()
   end, { buffer = buf, silent = true })
 
   -- add keymap for closing scratch buffer
@@ -37,9 +37,33 @@ GhPrUi.create_floating_window = function(pr_data)
   return { buf = buf, win = win }
 end
 
-GhPrUi.run_select_command = function ()
+GhPrUi.create_ui_list = function()
+  local files = {}
+  local count = 0
+  for fp, comments in pairs(GhPrUi.pr_comments) do
+    local fp_ui = fp .. " - " .. #comments .. " comment(s)"
+    table.insert(files, fp_ui)
+    count = count + 1
+  end
+  return files, count
+end
+
+
+GhPrUi.get_n_key = function (n)
+  local i = 0
+  for fp, _ in pairs(GhPrUi.pr_comments) do
+    i = i + 1
+    if i == n then
+      return fp
+    end
+  end
+end
+
+
+GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
   vim.print("id selected " .. idx)
+  vim.print("file: " .. GhPrUi.get_n_key(idx))
 end
 
 return GhPrUi
