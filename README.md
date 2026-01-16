@@ -1,4 +1,4 @@
-# gh-pr
+# gh-pr-comments
 
 Simple neovim plugin for working with comments on your local branch and GitHub PR.
 

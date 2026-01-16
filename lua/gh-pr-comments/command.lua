@@ -1,8 +1,8 @@
 local GhPrCommand = {}
 
 local function handle_comments_command()
-  local gh = require('gh-pr.github')
-  local ui = require('gh-pr.ui')
+  local gh = require('gh-pr-comments.github')
+  local ui = require('gh-pr-comments.ui')
 
   ui.pr_comments = gh.get_pr_comments()
 
@@ -17,7 +17,7 @@ local function handle_comments_command()
 end
 
 local function handle_clear_command()
-  local ui = require('gh-pr.ui')
+  local ui = require('gh-pr-comments.ui')
   ui.clear_namespace_in_curr_buf()
 end
 

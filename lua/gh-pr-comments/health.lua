@@ -3,7 +3,7 @@ local M = {}
 function M.check()
   local health = vim.health
 
-  health.start('Checking gh-pr requirements')
+  health.start('Checking gh-pr-comments requirements')
 
   if vim.fn.executable('gh') then
     health.ok('Found gh executable')
