@@ -1,52 +1,25 @@
-# nvim-lua-plugin-template
+# gh-pr
 
-This repository is a template for Neovim plugins written in Lua.
+Simple neovim plugin for working with comments on your local branch and GitHub PR.
 
-The intention is that you use this template to create a new repository where you then adapt this readme and add your plugin code.
-The template includes the following:
+## Requirements
+- `GITHUB_TOKEN` environment variable
+- [`gh`](https://cli.github.com/) CLI
 
-- GitHub workflows and configurations to run linters and tests
-- Packaging of tagged releases and upload to [LuaRocks][luarocks]
-  if a [`LUAROCKS_API_KEY`][luarocks-api-key] is added
-  to the [GitHub Actions secrets][gh-actions-secrets]
-- Minimal test setup:
-  - A `scm` [rockspec][rockspec-format], `nvim-lua-plugin-scm-1.rockspec`
-  - A `.busted` file
-- EditorConfig
-- A .luacheckrc
-
-
-To get started writing a Lua plugin, I recommend reading `:help lua-guide` and
-`:help write-plugin`.
-
-## Scope
-
-Anything that the majority of plugin authors will want to have is in scope of
-this starter template. Anything that is controversial is out-of-scope.
-
-## Usage
-
-- Click [Use this template][use-this-template]. Do not fork.
-- Rename `nvim-lua-plugin-scm-1.rockspec` and change the `package` name
-  to the name of your plugin.
-
-## Template License
-
-The template itself is licensed under the [MIT license](https://en.wikipedia.org/wiki/MIT_License).
-The template doesn't include a LICENSE file. You should add one after creating your repository.
-
----
-
-
-The remainder of the README is text that can be preserved in your plugin:
-
----
-
+## TODO:
+- [ ] rename to gh-pr-comments.nvim
+- [x] add clear virtualtext autocmd
+- [x] goto first line with comment opening file
+- [ ] keymap to cycle through comment linenumbers in a file
+- [ ] virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
+- [ ] smarter left/right comment location (to help figure out which line to use)
+- [ ] subject_type (The level at which the comment is targeted, can be a diff line or a file.)
 
 ## Development
 
-### Run tests
+[GitHub PR Comments Endpoint](https://docs.github.com/en/rest/pulls/comments?apiVersion=2022-11-28#list-review-comments-on-a-pull-request)
 
+### Run tests
 
 Running tests requires either
 
