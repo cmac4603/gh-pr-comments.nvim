@@ -1,11 +1,8 @@
 rockspec_format = '3.0'
-package = "gh-pr"
-version = "0.0.1"
+package = "gh-pr-comments"
+version = "0.0.2"
 source = {
-    url = "git+https://github.com/cmac4603/gh-pr.nvim.git"
-}
-dependencies = {
-    "plenary.nvim",
+    url = "git+https://github.com/cmac4603/gh-pr-comments.nvim.git"
 }
 test_dependencies = {
     "nlua"
