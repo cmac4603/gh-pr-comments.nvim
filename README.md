@@ -1,6 +1,17 @@
 # gh-pr
 
-Simple neovim plugin for working on your branch and GitHub PR.
+Simple neovim plugin for working with comments on your local branch and GitHub PR.
+
+## Requirements
+- `GITHUB_TOKEN` environment variable
+- [`gh`](https://cli.github.com/) CLI
+
+## TODO:
+- rename to gh-pr-comments.nvim
+- add clear virtualtext autocmd
+- goto first line with comment opening file
+- keymap to cycle through comment linenumbers in a file
+- virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
 
 ## Development
 
