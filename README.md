@@ -7,7 +7,7 @@ Simple neovim plugin for working with comments on your local branch and GitHub P
 - [`gh`](https://cli.github.com/) CLI
 
 ## TODO:
-- [ ] rename to gh-pr-comments.nvim
+- [x] rename to gh-pr-comments.nvim
 - [x] add clear virtualtext autocmd
 - [x] goto first line with comment opening file
 - [ ] keymap to cycle through comment linenumbers in a file

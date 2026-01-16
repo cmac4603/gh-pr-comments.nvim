@@ -1,7 +1,23 @@
+---@class Comment
+---@field body string
+---@field line integer
+---@field original_line integer
+---
+---@class GhPrUi
+---@field buf integer|nil -- Buffer number
+---@field win integer|nil -- Window number
+---@field pr_comments table<string, Comment[]>|nil -- Map of filepath to array of comments
 local GhPrUi = {}
 
 vim.api.nvim_set_hl(0, "GhPrCommentBg", { bg = "#144212", fg = "#ffffff" }) -- dark green bg, white text
 
+---@class PrData
+---@field repo_owner string
+---@field repo_name string
+---@field number integer
+
+---@param pr_data PrData
+---@return vim.api.keyset.win_config
 local create_window_configuration = function(pr_data)
   local width = math.floor((vim.o.columns / 3))
   local height = math.floor(vim.o.lines / 2)
@@ -18,6 +34,12 @@ local create_window_configuration = function(pr_data)
   }
 end
 
+---@class FloatingWindow
+---@field buf integer -- Buffer number
+---@field win integer -- Window number
+
+---@param pr_data PrData
+---@return FloatingWindow
 GhPrUi.create_floating_window = function(pr_data)
   local config = create_window_configuration(pr_data)
 
@@ -42,6 +64,8 @@ GhPrUi.create_floating_window = function(pr_data)
   return { buf = buf, win = win }
 end
 
+---@return string[] files Array of formatted file strings
+---@return integer count Total number of files
 GhPrUi.create_ui_list = function()
   local files = {}
   local count = 0
@@ -54,6 +78,8 @@ GhPrUi.create_ui_list = function()
 end
 
 
+---@param n integer The 1-based index of the key to retrieve
+---@return string|nil filepath The filepath at index n, or nil if not found
 GhPrUi.get_n_key = function(n)
   local i = 0
   for fp, _ in pairs(GhPrUi.pr_comments) do
@@ -64,7 +90,7 @@ GhPrUi.get_n_key = function(n)
   end
 end
 
--- @param filepath string: Relative path to the file
+---@param filepath string Relative path to the file
 GhPrUi.open_or_switch_buffer = function(filepath)
   local abs_path = vim.fn.fnamemodify(filepath, ":p")
   local bufnr = nil
@@ -87,7 +113,7 @@ GhPrUi.open_or_switch_buffer = function(filepath)
 end
 
 ---@param line_num integer
----@param comments string[]  -- FIX: this type is a table with line/original_line/body keys
+---@param comments Comment[] Array of Comment tables
 GhPrUi.write_comments_for_line = function(line_num, comments)
   local bnr = vim.fn.bufnr('%')
   local ns_id = vim.api.nvim_create_namespace('ghprcomments')
@@ -103,11 +129,16 @@ GhPrUi.write_comments_for_line = function(line_num, comments)
   })
 end
 
+---Clears the 'ghprcomments' namespace in the current buffer
 GhPrUi.clear_namespace_in_curr_buf = function ()
-  local ns_ids = vim.api.nvim_get_namespaces()
-  vim.api.nvim_buf_clear_namespace(0, ns_ids['ghprcomments'], 0, -1)
+  local ns_id = vim.api.nvim_get_namespaces()['ghprcomments']
+  if ns_id ~= nil then
+    vim.api.nvim_buf_clear_namespace(0, ns_id, 0, -1)
+  end
 end
 
+---Handles selection of a file from the PR comments list
+---Closes the floating window, opens the selected file, and displays comments
 GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
   vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
