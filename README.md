@@ -7,13 +7,17 @@ Simple neovim plugin for working with comments on your local branch and GitHub P
 - [`gh`](https://cli.github.com/) CLI
 
 ## TODO:
-- rename to gh-pr-comments.nvim
-- add clear virtualtext autocmd
-- goto first line with comment opening file
-- keymap to cycle through comment linenumbers in a file
-- virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
+- [ ] rename to gh-pr-comments.nvim
+- [x] add clear virtualtext autocmd
+- [x] goto first line with comment opening file
+- [ ] keymap to cycle through comment linenumbers in a file
+- [ ] virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
+- [ ] smarter left/right comment location (to help figure out which line to use)
+- [ ] subject_type (The level at which the comment is targeted, can be a diff line or a file.)
 
 ## Development
+
+[GitHub PR Comments Endpoint](https://docs.github.com/en/rest/pulls/comments?apiVersion=2022-11-28#list-review-comments-on-a-pull-request)
 
 ### Run tests
 

@@ -16,8 +16,15 @@ local function handle_comments_command()
   vim.api.nvim_buf_set_lines(window.buf, 0, -1, false, files)
 end
 
+local function handle_clear_command()
+  local ui = require('gh-pr.ui')
+  ui.clear_namespace_in_curr_buf()
+end
+
 function GhPrCommand.setup()
   vim.api.nvim_create_user_command('GhPrComments', handle_comments_command,
+    { force = true })
+  vim.api.nvim_create_user_command('GhPrCommentsClear', handle_clear_command,
     { force = true })
 end
 

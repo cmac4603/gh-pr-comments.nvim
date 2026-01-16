@@ -103,21 +103,31 @@ GhPrUi.write_comments_for_line = function(line_num, comments)
   })
 end
 
+GhPrUi.clear_namespace_in_curr_buf = function ()
+  local ns_ids = vim.api.nvim_get_namespaces()
+  vim.api.nvim_buf_clear_namespace(0, ns_ids['ghprcomments'], 0, -1)
+end
+
 GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
   vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
   local relative_fp = GhPrUi.get_n_key(idx)
   GhPrUi.open_or_switch_buffer(relative_fp)
   local comments_by_line = {}
+  local first_line = nil
   for _, c in pairs(GhPrUi.pr_comments[relative_fp]) do
     comments_by_line[c.line] = comments_by_line[c.line] or {}
     table.insert(comments_by_line[c.line], c)
+    if first_line == nil then
+      first_line = c.line
+    end
   end
   for line, comments in pairs(comments_by_line) do
     -- TODO: currently all lines added together and shown,
-    -- let's character limit and open popup with keymap
+    -- let's just show overall comments info and open popup with keymap
     GhPrUi.write_comments_for_line(line, comments)
   end
+  vim.api.nvim_win_set_cursor(0, {first_line + 1, 0})
 end
 
 
