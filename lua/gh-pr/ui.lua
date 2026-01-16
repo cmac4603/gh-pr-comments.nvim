@@ -119,7 +119,8 @@ GhPrUi.run_select_command = function()
     comments_by_line[c.line] = comments_by_line[c.line] or {}
     table.insert(comments_by_line[c.line], c)
     if first_line == nil then
-      first_line = c.line
+      -- lua uses 1 base-index numbering, so add here
+      first_line = c.line + 1
     end
   end
   for line, comments in pairs(comments_by_line) do
@@ -127,7 +128,7 @@ GhPrUi.run_select_command = function()
     -- let's just show overall comments info and open popup with keymap
     GhPrUi.write_comments_for_line(line, comments)
   end
-  vim.api.nvim_win_set_cursor(0, {first_line + 1, 0})
+  vim.api.nvim_win_set_cursor(0, {first_line, 0})
 end
 
 
