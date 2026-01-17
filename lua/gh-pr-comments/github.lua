@@ -1,16 +1,19 @@
 ---@class GhPrGithub
 ---@field pr_data PrData|nil
-local M = {}
+local GhPrGithub = {}
 
+---@param repo_owner string
+---@param repo_name string
+---@param pr_number integer
 ---@return string
-local function construct_gh_comments_url()
+local function construct_gh_comments_url(repo_owner, repo_name, pr_number)
   local comment_url = {
     "https://api.github.com/repos/",
-    M.pr_data.repo_owner,
+    repo_owner,
     "/",
-    M.pr_data.repo_name,
+    repo_name,
     "/pulls/",
-    M.pr_data.number,
+    pr_number,
     "/comments",
   }
   return table.concat(comment_url, "")
@@ -24,37 +27,37 @@ local function construct_headers()
     '-H "Authorization: Bearer ',
     vim.env["GITHUB_TOKEN"],
     '" '
-
   }
   return table.concat(headers, "")
 end
 
 ---Fetches PR data from GitHub using gh CLI
 ---Populates M.pr_data with PR information
-M.get_pr_data = function()
-  if M.pr_data == nil then
-    local cmd = "gh pr view --json number,url,headRepositoryOwner,headRepository,state"
-    local res = vim.fn.system(cmd)
-    local pr_result = vim.json.decode(res)
-    M.pr_data = {
-      number = pr_result['number'],
-      repo_name = pr_result['headRepository']['name'],
-      repo_owner = pr_result['headRepositoryOwner']['login'],
-      state = pr_result['state'],
-      url = pr_result['url'],
-      comments_url = construct_gh_comments_url()
-    }
-  end
+GhPrGithub.get_pr_data = function()
+  local cmd = "gh pr view --json number,url,headRepositoryOwner,headRepository,state"
+  local res = vim.fn.system(cmd)
+  local pr_result = vim.json.decode(res)
+  local pr_number = pr_result['number']
+  local repo_name = pr_result['headRepository']['name']
+  local repo_owner = pr_result['headRepositoryOwner']['login']
+  GhPrGithub.pr_data = {
+    number = pr_number,
+    repo_name = repo_name,
+    repo_owner = repo_owner,
+    state = pr_result['state'],
+    url = pr_result['url'],
+    comments_url = construct_gh_comments_url(repo_owner, repo_name, pr_number)
+  }
 end
 
 ---Fetches PR comments from GitHub API
 ---@return table<string, Comment[]> comments_data Map of filepath to array of comments
-M.get_pr_comments = function()
-  if M.pr_data == nil then
-    M.get_pr_data()
+GhPrGithub.get_pr_comments = function()
+  if GhPrGithub.pr_data == nil then
+    GhPrGithub.get_pr_data()
   end
 
-  local cmd = "curl -sL " .. construct_headers() .. M.pr_data.comments_url
+  local cmd = "curl -sL " .. construct_headers() .. GhPrGithub.pr_data.comments_url
   local res = vim.fn.system(cmd)
   -- TODO: handle errors here...pcall
   local res_json = vim.json.decode(res)
@@ -75,4 +78,4 @@ M.get_pr_comments = function()
   return comments_data
 end
 
-return M
+return GhPrGithub
