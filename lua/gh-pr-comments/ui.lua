@@ -1,8 +1,3 @@
----@class Comment
----@field body string
----@field line integer
----@field original_line integer
----
 ---@class GhPrUi
 ---@field buf integer|nil -- Buffer number
 ---@field win integer|nil -- Window number
@@ -10,11 +5,6 @@
 local GhPrUi = {}
 
 vim.api.nvim_set_hl(0, "GhPrCommentBg", { bg = "#144212", fg = "#ffffff" }) -- dark green bg, white text
-
----@class PrData
----@field repo_owner string
----@field repo_name string
----@field number integer
 
 ---@param pr_data PrData
 ---@return vim.api.keyset.win_config
@@ -33,10 +23,6 @@ local create_window_configuration = function(pr_data)
     col = math.floor((vim.o.columns - width) / 2),
   }
 end
-
----@class FloatingWindow
----@field buf integer -- Buffer number
----@field win integer -- Window number
 
 ---@param pr_data PrData
 ---@return FloatingWindow

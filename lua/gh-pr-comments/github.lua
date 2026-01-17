@@ -1,3 +1,5 @@
+---@class GhPrGithub
+---@field pr_data PrData|nil
 local M = {}
 
 ---@return string
@@ -27,19 +29,26 @@ local function construct_headers()
   return table.concat(headers, "")
 end
 
+---Fetches PR data from GitHub using gh CLI
+---Populates M.pr_data with PR information
 M.get_pr_data = function()
-  local cmd = "gh pr view --json number,url,headRepositoryOwner,headRepository,state"
-  local res = vim.fn.system(cmd)
-  local pr_result = vim.json.decode(res)
-  M.pr_data = {}
-  M.pr_data.number = pr_result['number']
-  M.pr_data.repo_name = pr_result['headRepository']['name']
-  M.pr_data.repo_owner = pr_result['headRepositoryOwner']['login']
-  M.pr_data.state = pr_result['state']
-  M.pr_data.url = pr_result['url']
-  M.pr_data.comments_url = construct_gh_comments_url()
+  if M.pr_data == nil then
+    local cmd = "gh pr view --json number,url,headRepositoryOwner,headRepository,state"
+    local res = vim.fn.system(cmd)
+    local pr_result = vim.json.decode(res)
+    M.pr_data = {
+      number = pr_result['number'],
+      repo_name = pr_result['headRepository']['name'],
+      repo_owner = pr_result['headRepositoryOwner']['login'],
+      state = pr_result['state'],
+      url = pr_result['url'],
+      comments_url = construct_gh_comments_url()
+    }
+  end
 end
 
+---Fetches PR comments from GitHub API
+---@return table<string, Comment[]> comments_data Map of filepath to array of comments
 M.get_pr_comments = function()
   if M.pr_data == nil then
     M.get_pr_data()
@@ -57,7 +66,7 @@ M.get_pr_comments = function()
     c_data.line = comment['line']
     c_data.original_line = comment['original_line']
     if comments_data[fp] ~= nil then
-      comments_data[fp][#comments_data[fp]+1] = c_data
+      comments_data[fp][#comments_data[fp] + 1] = c_data
     else
       comments_data[fp] = { c_data }
     end
