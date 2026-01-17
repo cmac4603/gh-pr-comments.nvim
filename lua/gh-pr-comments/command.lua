@@ -9,7 +9,7 @@ local function handle_comments_command()
   local files, count = ui.create_ui_list()
 
   if count == 0 then
-    vim.print("No comments on Github PR.")
+    vim.notify("No comments on Github PR.", vim.log.levels.ERROR, { title = "gh-pr-comments.nvim" })
     return
   end
   local window = ui.create_floating_window(gh.pr_data)

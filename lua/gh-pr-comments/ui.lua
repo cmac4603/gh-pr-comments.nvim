@@ -130,7 +130,7 @@ GhPrUi.write_comments_for_line = function(line_num, comments)
 end
 
 ---Clears the 'ghprcomments' namespace in the current buffer
-GhPrUi.clear_namespace_in_curr_buf = function ()
+GhPrUi.clear_namespace_in_curr_buf = function()
   local ns_id = vim.api.nvim_get_namespaces()['ghprcomments']
   if ns_id ~= nil then
     vim.api.nvim_buf_clear_namespace(0, ns_id, 0, -1)
@@ -143,6 +143,10 @@ GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
   vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
   local relative_fp = GhPrUi.get_n_key(idx)
+  if relative_fp == nil then
+    vim.notify('Could not find the file in menu', vim.log.levels.ERROR, { title = "gh-pr-comments.nvim" })
+    return
+  end
   GhPrUi.open_or_switch_buffer(relative_fp)
   local comments_by_line = {}
   local first_line = nil
@@ -159,7 +163,7 @@ GhPrUi.run_select_command = function()
     -- let's just show overall comments info and open popup with keymap
     GhPrUi.write_comments_for_line(line, comments)
   end
-  vim.api.nvim_win_set_cursor(0, {first_line, 0})
+  vim.api.nvim_win_set_cursor(0, { first_line, 0 })
 end
 
 
