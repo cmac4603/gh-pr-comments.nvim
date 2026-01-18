@@ -67,6 +67,13 @@ GhPrGithub.get_pr_comments = function(callback)
       end
     end
 
+    -- ensure comments are sorted by line numbers in ascending order
+    for _, items in pairs(comments_data) do
+      table.sort(items, function(a, b)
+        return a.line < b.line
+      end)
+    end
+
     callback(comments_data)
   end)
 end

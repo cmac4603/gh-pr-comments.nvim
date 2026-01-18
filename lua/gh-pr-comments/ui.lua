@@ -1,7 +1,10 @@
 ---@class GhPrUi
----@field buf integer|nil -- Buffer number
----@field win integer|nil -- Window number
----@field pr_comments table<string, Comment[]>|nil -- Map of filepath to array of comments
+---@field buf integer? -- buf of the ui menu at startup
+---@field win integer? -- win of the ui menu at startup
+---@field pr_comments table<string, Comment[]>? -- Map of filepath to array of comments
+---@field curr_rel_fp string?
+---@field curr_line integer?
+---@field first_line integer?
 local GhPrUi = {}
 
 vim.api.nvim_set_hl(0, "GhPrCommentBg", { bg = "#144212", fg = "#ffffff" }) -- dark green bg, white text
@@ -133,6 +136,7 @@ GhPrUi.run_select_command = function()
     require('gh-pr-comments.utils').err_notify('Could not find the file in menu')
     return
   end
+  GhPrUi.curr_rel_fp = relative_fp
   GhPrUi.open_or_switch_buffer(relative_fp)
   local comments_by_line = {}
   local first_line = nil
@@ -140,17 +144,34 @@ GhPrUi.run_select_command = function()
     comments_by_line[c.line] = comments_by_line[c.line] or {}
     table.insert(comments_by_line[c.line], c)
     if first_line == nil then
-      -- lua uses 1 base-index numbering, so add here
-      first_line = c.line + 1
+      first_line = c.line
     end
   end
   for line, comments in pairs(comments_by_line) do
     -- TODO: currently all lines added together and shown,
     -- let's just show overall comments info and open popup with keymap
-    GhPrUi.write_comments_for_line(line, comments)
+    GhPrUi.write_comments_for_line(line - 1, comments)
   end
+  GhPrUi.first_line = first_line
+  GhPrUi.curr_line = first_line
   vim.api.nvim_win_set_cursor(0, { first_line, 0 })
+  vim.keymap.set("n", "<C-n>", function()
+    GhPrUi.cycle_next()
+  end, { buffer = 0, silent = true })
 end
 
+-- Handles cycling to the next comment when keymap is pressed
+-- Goes back to the first comment in the same file
+GhPrUi.cycle_next = function ()
+  for _, c in pairs(GhPrUi.pr_comments[GhPrUi.curr_rel_fp]) do
+    if c.line > GhPrUi.curr_line then
+      vim.api.nvim_win_set_cursor(0, {c.line, 0})
+      GhPrUi.curr_line = c.line
+      return
+    end
+  end
+  GhPrUi.curr_line = GhPrUi.first_line
+  vim.api.nvim_win_set_cursor(0, {GhPrUi.first_line, 0})
+end
 
 return GhPrUi
