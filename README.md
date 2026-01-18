@@ -1,5 +1,7 @@
 # gh-pr-comments
 
+⚠️ Warning: This plugin is in active development.
+
 Simple neovim plugin for working with comments on your local branch and GitHub PR.
 
 ## Requirements
