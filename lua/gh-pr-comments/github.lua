@@ -19,18 +19,6 @@ local function construct_gh_comments_url(repo_owner, repo_name, pr_number)
   return table.concat(comment_url, "")
 end
 
----@return string
-local function construct_headers()
-  local headers = {
-    '-H "Accept: application/vnd.github+json" ',
-    '-H "X-GitHub-Api-Version: 2022-11-28" ',
-    '-H "Authorization: Bearer ',
-    vim.env["GITHUB_TOKEN"],
-    '" '
-  }
-  return table.concat(headers, "")
-end
-
 ---Fetches PR data from GitHub using gh CLI
 ---Populates M.pr_data with PR information
 GhPrGithub.get_pr_data = function()
@@ -51,31 +39,36 @@ GhPrGithub.get_pr_data = function()
 end
 
 ---Fetches PR comments from GitHub API
----@return table<string, Comment[]> comments_data Map of filepath to array of comments
-GhPrGithub.get_pr_comments = function()
+---@param callback fun(comments_data: table<string, Comment[]>?) Callback with comments data
+GhPrGithub.get_pr_comments = function(callback)
   if GhPrGithub.pr_data == nil then
     GhPrGithub.get_pr_data()
   end
 
-  local cmd = "curl -sL " .. construct_headers() .. GhPrGithub.pr_data.comments_url
-  local res = vim.fn.system(cmd)
-  -- TODO: handle errors here...pcall
-  local res_json = vim.json.decode(res)
-  local comments_data = {}
-  for _, comment in pairs(res_json) do
-    local fp = comment['path']
-    local c_data = {}
-    c_data.body = comment['body']
-    c_data.line = comment['line']
-    c_data.original_line = comment['original_line']
-    if comments_data[fp] ~= nil then
-      comments_data[fp][#comments_data[fp] + 1] = c_data
-    else
-      comments_data[fp] = { c_data }
+  local utils = require('gh-pr-comments.utils')
+  utils.http_get(GhPrGithub.pr_data.comments_url, function(body, err)
+    if err then
+      utils.err_notify("HTTP error: " .. err)
+      callback(nil)
+      return
     end
-  end
+    local res_json = vim.json.decode(body)
+    local comments_data = {}
+    for _, comment in pairs(res_json) do
+      local fp = comment['path']
+      local c_data = {}
+      c_data.body = comment['body']
+      c_data.line = comment['line']
+      c_data.original_line = comment['original_line']
+      if comments_data[fp] ~= nil then
+        comments_data[fp][#comments_data[fp] + 1] = c_data
+      else
+        comments_data[fp] = { c_data }
+      end
+    end
 
-  return comments_data
+    callback(comments_data)
+  end)
 end
 
 return GhPrGithub

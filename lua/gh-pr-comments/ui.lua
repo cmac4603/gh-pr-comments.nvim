@@ -130,7 +130,7 @@ GhPrUi.run_select_command = function()
   vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
   local relative_fp = GhPrUi.get_n_key(idx)
   if relative_fp == nil then
-    vim.notify('Could not find the file in menu', vim.log.levels.ERROR, { title = "gh-pr-comments.nvim" })
+    require('gh-pr-comments.utils').err_notify('Could not find the file in menu')
     return
   end
   GhPrUi.open_or_switch_buffer(relative_fp)
