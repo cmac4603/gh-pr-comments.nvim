@@ -1,7 +1,16 @@
+---@class GhPrUi
+---@field buf integer? -- buf of the ui menu at startup
+---@field win integer? -- win of the ui menu at startup
+---@field pr_comments table<string, Comment[]>? -- Map of filepath to array of comments
+---@field curr_rel_fp string?
+---@field curr_line integer?
+---@field first_line integer?
 local GhPrUi = {}
 
 vim.api.nvim_set_hl(0, "GhPrCommentBg", { bg = "#144212", fg = "#ffffff" }) -- dark green bg, white text
 
+---@param pr_data PrData
+---@return vim.api.keyset.win_config
 local create_window_configuration = function(pr_data)
   local width = math.floor((vim.o.columns / 3))
   local height = math.floor(vim.o.lines / 2)
@@ -18,6 +27,8 @@ local create_window_configuration = function(pr_data)
   }
 end
 
+---@param pr_data PrData
+---@return FloatingWindow
 GhPrUi.create_floating_window = function(pr_data)
   local config = create_window_configuration(pr_data)
 
@@ -42,6 +53,8 @@ GhPrUi.create_floating_window = function(pr_data)
   return { buf = buf, win = win }
 end
 
+---@return string[] files Array of formatted file strings
+---@return integer count Total number of files
 GhPrUi.create_ui_list = function()
   local files = {}
   local count = 0
@@ -54,6 +67,8 @@ GhPrUi.create_ui_list = function()
 end
 
 
+---@param n integer The 1-based index of the key to retrieve
+---@return string|nil filepath The filepath at index n, or nil if not found
 GhPrUi.get_n_key = function(n)
   local i = 0
   for fp, _ in pairs(GhPrUi.pr_comments) do
@@ -64,7 +79,7 @@ GhPrUi.get_n_key = function(n)
   end
 end
 
--- @param filepath string: Relative path to the file
+---@param filepath string Relative path to the file
 GhPrUi.open_or_switch_buffer = function(filepath)
   local abs_path = vim.fn.fnamemodify(filepath, ":p")
   local bufnr = nil
@@ -87,7 +102,7 @@ GhPrUi.open_or_switch_buffer = function(filepath)
 end
 
 ---@param line_num integer
----@param comments string[]  -- FIX: this type is a table with line/original_line/body keys
+---@param comments Comment[] Array of Comment tables
 GhPrUi.write_comments_for_line = function(line_num, comments)
   local bnr = vim.fn.bufnr('%')
   local ns_id = vim.api.nvim_create_namespace('ghprcomments')
@@ -103,15 +118,25 @@ GhPrUi.write_comments_for_line = function(line_num, comments)
   })
 end
 
-GhPrUi.clear_namespace_in_curr_buf = function ()
-  local ns_ids = vim.api.nvim_get_namespaces()
-  vim.api.nvim_buf_clear_namespace(0, ns_ids['ghprcomments'], 0, -1)
+---Clears the 'ghprcomments' namespace in the current buffer
+GhPrUi.clear_namespace_in_curr_buf = function()
+  local ns_id = vim.api.nvim_get_namespaces()['ghprcomments']
+  if ns_id ~= nil then
+    vim.api.nvim_buf_clear_namespace(0, ns_id, 0, -1)
+  end
 end
 
+---Handles selection of a file from the PR comments list
+---Closes the floating window, opens the selected file, and displays comments
 GhPrUi.run_select_command = function()
   local idx = vim.fn.line(".")
   vim.api.nvim_win_close(GhPrUi.win, true) -- close the GhPrUi win
   local relative_fp = GhPrUi.get_n_key(idx)
+  if relative_fp == nil then
+    require('gh-pr-comments.utils').err_notify('Could not find the file in menu')
+    return
+  end
+  GhPrUi.curr_rel_fp = relative_fp
   GhPrUi.open_or_switch_buffer(relative_fp)
   local comments_by_line = {}
   local first_line = nil
@@ -119,17 +144,34 @@ GhPrUi.run_select_command = function()
     comments_by_line[c.line] = comments_by_line[c.line] or {}
     table.insert(comments_by_line[c.line], c)
     if first_line == nil then
-      -- lua uses 1 base-index numbering, so add here
-      first_line = c.line + 1
+      first_line = c.line
     end
   end
   for line, comments in pairs(comments_by_line) do
     -- TODO: currently all lines added together and shown,
     -- let's just show overall comments info and open popup with keymap
-    GhPrUi.write_comments_for_line(line, comments)
+    GhPrUi.write_comments_for_line(line - 1, comments)
   end
-  vim.api.nvim_win_set_cursor(0, {first_line, 0})
+  GhPrUi.first_line = first_line
+  GhPrUi.curr_line = first_line
+  vim.api.nvim_win_set_cursor(0, { first_line, 0 })
+  vim.keymap.set("n", "<C-n>", function()
+    GhPrUi.cycle_next()
+  end, { buffer = 0, silent = true })
 end
 
+-- Handles cycling to the next comment when keymap is pressed
+-- Goes back to the first comment in the same file
+GhPrUi.cycle_next = function ()
+  for _, c in pairs(GhPrUi.pr_comments[GhPrUi.curr_rel_fp]) do
+    if c.line > GhPrUi.curr_line then
+      vim.api.nvim_win_set_cursor(0, {c.line, 0})
+      GhPrUi.curr_line = c.line
+      return
+    end
+  end
+  GhPrUi.curr_line = GhPrUi.first_line
+  vim.api.nvim_win_set_cursor(0, {GhPrUi.first_line, 0})
+end
 
 return GhPrUi

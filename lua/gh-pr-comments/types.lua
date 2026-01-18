@@ -1,0 +1,20 @@
+---@meta GhPrComments
+
+---@class Comment Data of a single Github pull request comment
+---@field body string
+---@field line integer
+---@field original_line integer
+
+---@class PrData Table with GitHub pull request data
+---@field number integer
+---@field repo_name string
+---@field repo_owner string
+---@field state string
+---@field url string
+---@field comments_url string
+
+---@class FloatingWindow
+---@field buf integer -- Buffer number
+---@field win integer -- Window number
+
+return {}
