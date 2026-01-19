@@ -1,5 +1,5 @@
 ---@class GhPrGithub
----@field pr_data PrData|nil
+---@field pr_data PrData?
 local GhPrGithub = {}
 
 ---@param repo_owner string
@@ -39,7 +39,7 @@ GhPrGithub.get_pr_data = function()
 end
 
 ---Fetches PR comments from GitHub API
----@param callback fun(comments_data: table<string, Comment[]>?) Callback with comments data
+---@param callback fun(comments_data: table<string, Comment[]>?, fp_comments: table<string, FpComments[]>?)
 GhPrGithub.get_pr_comments = function(callback)
   if GhPrGithub.pr_data == nil then
     GhPrGithub.get_pr_data()
@@ -49,7 +49,7 @@ GhPrGithub.get_pr_comments = function(callback)
   utils.http_get(GhPrGithub.pr_data.comments_url, function(body, err)
     if err then
       utils.err_notify("HTTP error: " .. err)
-      callback(nil)
+      callback(nil, nil)
       return
     end
     local res_json = vim.json.decode(body)
@@ -67,14 +67,16 @@ GhPrGithub.get_pr_comments = function(callback)
       end
     end
 
+    local fp_comments = {}
     -- ensure comments are sorted by line numbers in ascending order
-    for _, items in pairs(comments_data) do
+    for fp, items in pairs(comments_data) do
+      fp_comments[fp] = { len = #items }
       table.sort(items, function(a, b)
         return a.line < b.line
       end)
     end
 
-    callback(comments_data)
+    callback(comments_data, fp_comments)
   end)
 end
 

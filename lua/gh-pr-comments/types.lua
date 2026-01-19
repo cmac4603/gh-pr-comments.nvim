@@ -17,4 +17,7 @@
 ---@field buf integer -- Buffer number
 ---@field win integer -- Window number
 
+---@class FpComments Data summary about comments for the current file
+---@field len integer[]
+
 return {}
