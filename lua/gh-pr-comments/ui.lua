@@ -29,11 +29,15 @@ end
 
 ---@param comments Comment[]
 ---@return string[] bodies
-local function bodies_from_comments(comments)
+local function format_comments(comments)
   local bodies = {}
-  for i, c in ipairs(comments) do
-    bodies[i] = c.body
+  local sep = string.rep('-', math.floor((vim.o.columns / 3)) - 4)
+  for _, c in ipairs(comments) do
+    table.insert(bodies, sep)
+    table.insert(bodies, c.user_login .. '(' .. c.updated_at .. '):')
+    table.insert(bodies, c.body)
   end
+  table.insert(bodies, sep)
   return bodies
 end
 
@@ -45,7 +49,7 @@ local create_window_configuration = function(title)
   local height = math.floor(vim.o.lines / 2)
   if not title then
     title = "Github PR Comments: " ..
-    GhPrUi.pr_data.repo_owner .. "/" .. GhPrUi.pr_data.repo_name .. " PR-" .. GhPrUi.pr_data.number
+        GhPrUi.pr_data.repo_owner .. "/" .. GhPrUi.pr_data.repo_name .. " PR-" .. GhPrUi.pr_data.number
   end
 
   return {
@@ -85,6 +89,7 @@ GhPrUi.create_main_window = function()
   return { buf = buf, win = win }
 end
 
+---Create the buffer with the comments for the line inspected with <C-i>.
 ---@param fp string
 ---@return FloatingWindow
 GhPrUi.create_comment_window = function(fp)
@@ -96,7 +101,9 @@ GhPrUi.create_comment_window = function(fp)
 
   local buf = vim.api.nvim_create_buf(false, true) -- no file, scratch buffer
   local win = vim.api.nvim_open_win(buf, true, config)
-  local comments_list = bodies_from_comments(comments)
+  vim.wo[win].wrap = true
+  vim.wo[win].linebreak = true
+  local comments_list = format_comments(comments)
   vim.api.nvim_buf_set_lines(buf, 0, 0, true, comments_list)
 
   -- add keymap for closing scratch buffer

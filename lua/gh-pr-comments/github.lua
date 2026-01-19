@@ -56,10 +56,15 @@ GhPrGithub.get_pr_comments = function(callback)
     local comments_data = {}
     for _, comment in pairs(res_json) do
       local fp = comment['path']
-      local c_data = {}
-      c_data.body = comment['body']
-      c_data.line = comment['line']
-      c_data.original_line = comment['original_line']
+      ---@type Comment
+      local c_data = {
+        body = comment['body'],
+        line = comment['line'],
+        original_line = comment['original_line'],
+        created_at = comment['created_at'],
+        updated_at = comment['updated_at'],
+        user_login = comment['user']['login']
+      }
       if comments_data[fp] ~= nil then
         comments_data[fp][#comments_data[fp] + 1] = c_data
       else
