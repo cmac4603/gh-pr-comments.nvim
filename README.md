@@ -1,5 +1,7 @@
 # gh-pr-comments
 
+⚠️ Warning: This plugin is in active development.
+
 Simple neovim plugin for working with comments on your local branch and GitHub PR.
 
 ## Requirements
@@ -13,6 +15,7 @@ Simple neovim plugin for working with comments on your local branch and GitHub P
 - [x] keymap to cycle through comment linenumbers in a file
 - [ ] virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
 - [ ] smarter left/right comment location (to help figure out which line to use)
+- [ ] add opts to pass into config for keymaps/window size
 - [ ] subject_type (The level at which the comment is targeted, can be a diff line or a file.)
 
 ## Development

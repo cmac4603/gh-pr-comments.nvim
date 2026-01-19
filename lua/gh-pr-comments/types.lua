@@ -4,6 +4,9 @@
 ---@field body string
 ---@field line integer
 ---@field original_line integer
+---@field created_at string
+---@field updated_at string
+---@field user_login string
 
 ---@class PrData Table with GitHub pull request data
 ---@field number integer
@@ -16,5 +19,8 @@
 ---@class FloatingWindow
 ---@field buf integer -- Buffer number
 ---@field win integer -- Window number
+
+---@class FpComments Data summary about comments for the current file
+---@field len integer[]
 
 return {}

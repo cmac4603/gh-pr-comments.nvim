@@ -1,5 +1,5 @@
 ---@class GhPrGithub
----@field pr_data PrData|nil
+---@field pr_data PrData?
 local GhPrGithub = {}
 
 ---@param repo_owner string
@@ -39,7 +39,7 @@ GhPrGithub.get_pr_data = function()
 end
 
 ---Fetches PR comments from GitHub API
----@param callback fun(comments_data: table<string, Comment[]>?) Callback with comments data
+---@param callback fun(comments_data: table<string, Comment[]>?, fp_comments: table<string, FpComments[]>?)
 GhPrGithub.get_pr_comments = function(callback)
   if GhPrGithub.pr_data == nil then
     GhPrGithub.get_pr_data()
@@ -49,17 +49,22 @@ GhPrGithub.get_pr_comments = function(callback)
   utils.http_get(GhPrGithub.pr_data.comments_url, function(body, err)
     if err then
       utils.err_notify("HTTP error: " .. err)
-      callback(nil)
+      callback(nil, nil)
       return
     end
     local res_json = vim.json.decode(body)
     local comments_data = {}
     for _, comment in pairs(res_json) do
       local fp = comment['path']
-      local c_data = {}
-      c_data.body = comment['body']
-      c_data.line = comment['line']
-      c_data.original_line = comment['original_line']
+      ---@type Comment
+      local c_data = {
+        body = comment['body'],
+        line = comment['line'],
+        original_line = comment['original_line'],
+        created_at = comment['created_at'],
+        updated_at = comment['updated_at'],
+        user_login = comment['user']['login']
+      }
       if comments_data[fp] ~= nil then
         comments_data[fp][#comments_data[fp] + 1] = c_data
       else
@@ -67,14 +72,16 @@ GhPrGithub.get_pr_comments = function(callback)
       end
     end
 
+    local fp_comments = {}
     -- ensure comments are sorted by line numbers in ascending order
-    for _, items in pairs(comments_data) do
+    for fp, items in pairs(comments_data) do
+      fp_comments[fp] = { len = #items }
       table.sort(items, function(a, b)
         return a.line < b.line
       end)
     end
 
-    callback(comments_data)
+    callback(comments_data, fp_comments)
   end)
 end
 
