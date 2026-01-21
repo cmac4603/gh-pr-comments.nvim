@@ -16,6 +16,7 @@ Simple neovim plugin for working with comments on your local branch and GitHub P
 - [x] virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
 - [ ] add diff hunk above comments view
 - [ ] smarter left/right comment location (to help figure out which line to use)
+- [ ] add ability to reply
 - [ ] add opts to pass into config for keymaps/window size
 - [ ] subject_type (The level at which the comment is targeted, can be a diff line or a file.)
 
