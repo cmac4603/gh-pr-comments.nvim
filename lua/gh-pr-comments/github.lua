@@ -59,11 +59,12 @@ GhPrGithub.get_pr_comments = function(callback)
       ---@type Comment
       local c_data = {
         body = comment['body'],
+        created_at = comment['created_at'],
+        diff_hunk = comment['diff_hunk'],
         line = comment['line'],
         original_line = comment['original_line'],
-        created_at = comment['created_at'],
         updated_at = comment['updated_at'],
-        user_login = comment['user']['login']
+        user_login = comment['user']['login'],
       }
       if comments_data[fp] ~= nil then
         comments_data[fp][#comments_data[fp] + 1] = c_data

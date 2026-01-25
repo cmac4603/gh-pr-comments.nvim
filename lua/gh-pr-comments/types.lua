@@ -7,6 +7,7 @@
 ---@field created_at string
 ---@field updated_at string
 ---@field user_login string
+---@field diff_hunk string
 
 ---@class PrData Table with GitHub pull request data
 ---@field number integer

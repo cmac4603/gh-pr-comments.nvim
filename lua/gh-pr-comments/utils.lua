@@ -1,5 +1,16 @@
 local GhPrUtils = {}
 
+---@param input_str string
+---@return table<string>
+GhPrUtils.split_newlines = function(input_str)
+  local lines = {}
+  -- add each split newline found in string
+  for str in string.gmatch(input_str, "([^\n]+)") do
+    table.insert(lines, str)
+  end
+  return lines
+end
+
 ---@return string[]
 local function construct_headers()
   return {
