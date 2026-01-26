@@ -11,7 +11,7 @@ local GhPrUi = {}
 
 vim.api.nvim_set_hl(0, "GhPrCommentBg", { bg = "#144212", fg = "#ffffff" }) -- dark green bg, white text
 
----Returns the first line, plus all comments organised by line
+---Returns the first line, plus all comments organized by line
 ---@param rel_fp string
 ---@return integer, table<integer, Comment[]>
 local function sort_comments_by_line(rel_fp)
@@ -27,6 +27,18 @@ local function sort_comments_by_line(rel_fp)
   return first_line, comments_by_line
 end
 
+---comment
+---@param fp string
+---@param line_num integer
+---@return Comment
+local function get_comment_for_line_num(fp, line_num)
+  for _, c in pairs(GhPrUi.pr_comments[fp]) do
+    if line_num == c.line then
+      return c
+    end
+  end
+end
+
 ---@param comments Comment[]
 ---@return string[] bodies
 local function format_comments(comments)
@@ -35,7 +47,14 @@ local function format_comments(comments)
   for _, c in ipairs(comments) do
     table.insert(bodies, sep)
     table.insert(bodies, c.user_login .. '(' .. c.updated_at .. '):')
-    table.insert(bodies, c.body)
+    if string.find(c.body, "\n") then
+      for _, line in pairs(require("gh-pr-comments.utils").split_newlines(c.body)) do
+        table.insert(bodies, line)
+      end
+    else
+      -- or add the whole string if no newlines found
+      table.insert(bodies, c.body)
+    end
   end
   table.insert(bodies, sep)
   return bodies
@@ -94,17 +113,29 @@ end
 ---@return FloatingWindow
 GhPrUi.create_comment_window = function(fp)
   local idx = vim.fn.line(".")
+  local diff_hunk = get_comment_for_line_num(fp, idx).diff_hunk
   local _, comments_by_line = sort_comments_by_line(fp)
   local comments = comments_by_line[idx]
   local title = fp .. ": " .. #comments .. " comment(s)"
   local config = create_window_configuration(title)
 
   local buf = vim.api.nvim_create_buf(false, true) -- no file, scratch buffer
+  vim.api.nvim_set_option_value('filetype', 'markdown', { buf = buf })
   local win = vim.api.nvim_open_win(buf, true, config)
   vim.wo[win].wrap = true
   vim.wo[win].linebreak = true
-  local comments_list = format_comments(comments)
-  vim.api.nvim_buf_set_lines(buf, 0, 0, true, comments_list)
+  local buffer_contents = { "```diff" }
+  local diff_hunk_lines = vim.tbl_filter(function(s)
+    return s:match("^[%+%-]")
+  end, require('gh-pr-comments.utils').split_newlines(diff_hunk))
+  for _, diff_line in pairs(diff_hunk_lines) do
+    table.insert(buffer_contents, diff_line)
+  end
+  table.insert(buffer_contents, "```")
+  for _, c in pairs(format_comments(comments)) do
+    table.insert(buffer_contents, c)
+  end
+  vim.api.nvim_buf_set_lines(buf, 0, 0, true, buffer_contents)
 
   -- add keymap for closing scratch buffer
   vim.keymap.set("n", "q", function()
