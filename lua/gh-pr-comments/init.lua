@@ -1,8 +1,8 @@
----@class GhPr
-local GhPr = {}
+---@class PrComments
+local PrComments = {}
 
-GhPr.setup = function ()
+PrComments.setup = function ()
   require('gh-pr-comments.command').setup()
 end
 
-return GhPr
+return PrComments
