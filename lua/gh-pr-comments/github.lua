@@ -21,33 +21,20 @@ end
 
 ---Fetches PR data from GitHub using gh CLI
 ---Populates M.pr_data with PR information
--- GhPrGithub.get_pr_data = function()
---   local cmd = "gh pr view --json number,url,headRepositoryOwner,headRepository,state"
---   local res = vim.fn.system(cmd)
---   local pr_result = vim.json.decode(res)
---   local pr_number = pr_result['number']
---   local repo_name = pr_result['headRepository']['name']
---   local repo_owner = pr_result['headRepositoryOwner']['login']
---   GhPrGithub.pr_data = {
---     number = pr_number,
---     repo_name = repo_name,
---     repo_owner = repo_owner,
---     state = pr_result['state'],
---     url = pr_result['url'],
---     comments_url = construct_gh_comments_url(repo_owner, repo_name, pr_number)
---   }
--- end
-
 GhPrGithub.get_pr_data = function()
-  local pr_number = 5
-  local repo_name = 'gh-pr-comments.nvim'
-  local repo_owner = 'cmac4603'
+  local cmd =
+    'gh pr view --json number,url,headRepositoryOwner,headRepository,state'
+  local res = vim.fn.system(cmd)
+  local pr_result = vim.json.decode(res)
+  local pr_number = pr_result['number']
+  local repo_name = pr_result['headRepository']['name']
+  local repo_owner = pr_result['headRepositoryOwner']['login']
   GhPrGithub.pr_data = {
     number = pr_number,
     repo_name = repo_name,
     repo_owner = repo_owner,
-    state = 'open',
-    url = 'https://github.com/cmac4603/gh-pr-comments.nvim/pull/5',
+    state = pr_result['state'],
+    url = pr_result['url'],
     comments_url = construct_gh_comments_url(repo_owner, repo_name, pr_number),
   }
 end

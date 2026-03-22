@@ -16,36 +16,27 @@ local sep = string.rep('-', math.floor((vim.o.columns / 3)) - 5)
 ---@param comments Comment[]
 ---@return string[] bodies
 local function format_comments(comments)
+  local utils = require('gh-pr-comments.utils')
   local bodies = {}
+
   for _, c in ipairs(comments) do
     table.insert(bodies, sep)
     -- add user & datetime here
-    vim.print(c.line)
     table.insert(
       bodies,
       c.user_login .. '(' .. c.updated_at .. ') [L' .. c.original_line .. ']:'
     )
-    table.insert(bodies, '```diff')
-    if string.find(c.diff_hunk, '\n') then
-      for _, line in
-        pairs(require('gh-pr-comments.utils').split_newlines(c.diff_hunk))
-      do
-        table.insert(bodies, line)
-      end
-    else
-      -- or add the whole string if no newlines found
-      table.insert(bodies, c.diff_hunk)
+
+    -- add diff
+    local diff = utils.format_diff_hunk(c.diff_hunk)
+    for _, line in pairs(diff) do
+      table.insert(bodies, line)
     end
-    table.insert(bodies, '```')
-    if string.find(c.body, '\n') then
-      for _, line in
-        pairs(require('gh-pr-comments.utils').split_newlines(c.body))
-      do
-        table.insert(bodies, line)
-      end
-    else
-      -- or add the whole string if no newlines found
-      table.insert(bodies, c.body)
+
+    -- add comments
+    local comment_msgs = utils.format_comments(c.body)
+    for _, line in pairs(comment_msgs) do
+      table.insert(bodies, line)
     end
   end
   table.insert(bodies, sep)
