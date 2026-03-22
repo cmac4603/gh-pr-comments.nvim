@@ -9,7 +9,7 @@ local function handle_comments_command()
       return
     end
 
-    -- ui.pr_comments = comments_data
+    ui.pr_comments = comments_data
     ui.create_split()
     if true then
       return
