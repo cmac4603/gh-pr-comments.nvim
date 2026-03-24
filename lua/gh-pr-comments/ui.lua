@@ -9,7 +9,7 @@
 local PrUi = {}
 
 vim.api.nvim_set_hl(0, 'GhPrCommentBg', { bg = '#144212', fg = '#ffffff' }) -- dark green bg, white text
-local sep = string.rep('-', math.floor((vim.o.columns / 3)) - 5)
+local sep = ''
 
 ---Takes comments, wraps with useful data and puts it in pretty markdown
 ---Does not apply the filepath headers
