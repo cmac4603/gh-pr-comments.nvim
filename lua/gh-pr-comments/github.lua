@@ -8,21 +8,22 @@ local GhPrGithub = {}
 ---@return string
 local function construct_gh_comments_url(repo_owner, repo_name, pr_number)
   local comment_url = {
-    "https://api.github.com/repos/",
+    'https://api.github.com/repos/',
     repo_owner,
-    "/",
+    '/',
     repo_name,
-    "/pulls/",
+    '/pulls/',
     pr_number,
-    "/comments",
+    '/comments',
   }
-  return table.concat(comment_url, "")
+  return table.concat(comment_url, '')
 end
 
 ---Fetches PR data from GitHub using gh CLI
 ---Populates M.pr_data with PR information
 GhPrGithub.get_pr_data = function()
-  local cmd = "gh pr view --json number,url,headRepositoryOwner,headRepository,state"
+  local cmd =
+    'gh pr view --json number,url,headRepositoryOwner,headRepository,state'
   local res = vim.fn.system(cmd)
   local pr_result = vim.json.decode(res)
   local pr_number = pr_result['number']
@@ -34,7 +35,7 @@ GhPrGithub.get_pr_data = function()
     repo_owner = repo_owner,
     state = pr_result['state'],
     url = pr_result['url'],
-    comments_url = construct_gh_comments_url(repo_owner, repo_name, pr_number)
+    comments_url = construct_gh_comments_url(repo_owner, repo_name, pr_number),
   }
 end
 
@@ -48,7 +49,7 @@ GhPrGithub.get_pr_comments = function(callback)
   local utils = require('gh-pr-comments.utils')
   utils.http_get(GhPrGithub.pr_data.comments_url, function(body, err)
     if err then
-      utils.err_notify("HTTP error: " .. err)
+      utils.err_notify('HTTP error: ' .. err)
       callback(nil, nil)
       return
     end
@@ -78,6 +79,9 @@ GhPrGithub.get_pr_comments = function(callback)
     for fp, items in pairs(comments_data) do
       fp_comments[fp] = { len = #items }
       table.sort(items, function(a, b)
+        if a.line ~= nil or b.line ~= nil then
+          return true
+        end
         return a.line < b.line
       end)
     end
