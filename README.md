@@ -2,26 +2,50 @@
 
 ⚠️ Warning: This plugin is in active development.
 
-Simple neovim plugin for working with comments on your local branch and GitHub PR.
+Simple neovim plugin for working with comments on your local branch and GitHub PR. This plugin was badly made by a human.
+
+<!-- TOC -->
+
+## Table of Contents
+
+- [Table of Contents](#table-of-contents)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [TODO](#todo)
+- [Development](#development)
+
+<!-- /TOC -->
+
 
 ## Requirements
 - `GITHUB_TOKEN` environment variable
 - [`gh`](https://cli.github.com/) CLI
 
+## Installation
+
+Using lazy.nvim from Github:
+```lua
+    {
+        "cmac4603.dev/gh-pr-comments.nvim",
+        opts = {},
+    },
+```
+
+Using lazy.nvim from tangled.org:
+```lua
+    {
+        "https://tangled.org/cmac4603.dev/gh-pr-comments.nvim",
+        opts = {},
+    },
+```
+
 ## TODO
-- [x] rename to gh-pr-comments.nvim
-- [x] add clear virtualtext autocmd
-- [x] goto first line with comment opening file
-- [x] keymap to cycle through comment linenumbers in a file
-- [x] virtualtext should just show number of comments on the line and add keymap to open all in scratch buffer
-- [x] add diff hunk above comments view
-- [x] fix if comment has new lines
-- [ ] when in inspect comment mode, ctrl+n should go to the next comment in the same buffer
-- [ ] don't use whole diff hunk, just the comment maybe?
-- [ ] smarter left/right comment location (to help figure out which line to use)
-- [ ] add ability to reply
-- [ ] add opts to pass into config for keymaps/window size
-- [ ] subject_type (The level at which the comment is targeted, can be a diff line or a file.)
+
+- [ ] handle if no pr exists
+- [ ] add configuration for ui
+- [ ] thumbs up a comment
+- [ ] do not show resolved
+- [ ] resolve comments
 
 ## Development
 
