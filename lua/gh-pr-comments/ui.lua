@@ -74,11 +74,6 @@ PrUi.create_split = function()
   vim.api.nvim_set_option_value('filetype', 'markdown', { buf = split.bufnr })
   vim.wo[split.winid].wrap = true
   vim.wo[split.winid].linebreak = true
-
-  -- unmount component when cursor leaves buffer
-  split:on(event.BufLeave, function()
-    split:unmount()
-  end)
 end
 
 return PrUi
